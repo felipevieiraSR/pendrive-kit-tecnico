@@ -1,0 +1,19 @@
+Coloque aqui as ISOs do Windows (.iso).
+Qualquer ISO colocada nesta pasta (/ISOs/Windows/) usara automaticamente o perfil
+semi-automatico /autounattend/win-tech-debloat.xml (com bypass de TPM/RAM/conta Microsoft
+e debloat automatico, mantendo a escolha manual de disco/particao).
+
+Links oficiais recomendados:
+1. Windows 10 IoT Enterprise LTSC 2021 (Evaluation oficial 90 dias):
+   https://www.microsoft.com/en-us/evalcenter/evaluate-windows-10-enterprise
+   (Para edicao comercial completa LTSC, utilize sua ISO oficial do canal de licenciamento.)
+
+2. Windows 11 IoT Enterprise LTSC 2024 (Evaluation oficial 90 dias):
+   https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise
+
+3. Windows 11 Oficial (Home / Pro - Download direto / Media Creation Tool):
+   https://www.microsoft.com/pt-br/software-download/windows11
+
+Dica: Voce tambem pode baixar o PassMark MemTest86 Free (UEFI) em
+https://www.memtest86.com/download.htm e colocar o arquivo .img em D:\ISOs\Diagnostico\
+se quiser ter o PassMark alem do MemTest86+ v9.10 que ja esta instalado.

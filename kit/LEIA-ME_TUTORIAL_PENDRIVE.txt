@@ -1,0 +1,169 @@
+================================================================================
+        MANUAL COMPLETO DO PENDRIVE TECNICO (DIAGNOSTICO, RESGATE E WINDOWS)
+================================================================================
+
+1. ESTRUTURA DAS PARTICOES DO PENDRIVE (GPT / UEFI + SECURE BOOT)
+--------------------------------------------------------------------------------
+Este pendrive (Netac OnlyDisk, ~57,62 GB) esta dividido em 3 particoes:
+
+- Particao 1 -> D:\ [Ventoy] (~30,24 GB, exFAT)
+  Area de boot. Contem as imagens (.iso / .img) de diagnostico e instalacao do
+  Windows, alem da configuracao do Ventoy e do autounattend.xml.
+
+- Particao 2 -> (Sem letra no Windows) [VTOYEFI] (32 MB, FAT)
+  Particao oculta com o bootloader UEFI do Ventoy.
+  *** NA BIOS DO PC, SEMPRE ESCOLHA "UEFI: Netac OnlyDisk 3.00, Partition 2" ***
+
+- Particao 3 -> F:\ [Arquivos Pessoais] (~27,34 GB, NTFS)
+  Area de trabalho no Windows e no Hiren's (invisivel no menu de boot do Ventoy).
+  Contem o Kit Tecnico 100% offline, drivers, portateis e espaco livre para
+  seus arquivos pessoais.
+
+
+2. TUTORIAL DE BOOT E SECURE BOOT (PRIMEIRA VEZ EM UM PC)
+--------------------------------------------------------------------------------
+1) Plugue o pendrive e ligue o PC pressionando a tecla do Boot Menu da placa-mae
+   (geralmente F8, F11, F12 ou Esc; em notebooks Lenovo/HP pode ser Novo/F9).
+2) Escolha a opcao:
+      UEFI: Netac OnlyDisk 3.00, Partition 2
+   (Nao escolha Partition 1, Partition 3 nem a entrada sem "UEFI:").
+3) Se aparecer a tela azul "Verification failed: (0x1A) Security Violation":
+   Isso ocorre apenas na PRIMEIRA vez em cada computador com Secure Boot ativo.
+   Siga a sequencia:
+   - Aperte Enter em "OK"
+   - Selecione "Enroll key from disk"
+   - Selecione a particao "VTOYEFI"
+   - Selecione "ENROLL_THIS_KEY_IN_MOKMANAGER.cer"
+   - Selecione "Continue" -> "Yes" -> "Reboot"
+   Ao reiniciar, escolha novamente Partition 2 e o menu do Ventoy abrira direto.
+
+
+3. FERRAMENTAS DE BOOT (MENU DO VENTOY - D:\ISOs\)
+--------------------------------------------------------------------------------
+Em D:\ISOs\Diagnostico\:
+
+- Hiren's BootCD PE v2.0.0 (HBCD_PE_x64_v2.0.0.iso)
+  Ambiente Windows PE completo que roda na RAM. Ideal para resgatar arquivos de
+  Windows que nao inicia, resetar senhas locais, testar discos e reparar boot.
+  (Veja a Secao 6 sobre o Menu Especial do Kit Tecnico dentro do Hiren's!)
+
+- PassMark MemTest86 UEFI (memtest86-usb.img)
+  Teste oficial UEFI de memoria RAM (ate 4 passagens na versao Free). Use
+  sempre em "Boot in normal mode".
+
+- MemTest86+ v9.10 (memtest.iso)
+  Teste open-source de memoria RAM sem limite de passagens. Excelente alternativa
+  caso o PassMark nao inicie em alguma placa-mae especifica.
+
+- Rescuezilla 2.6.2 (rescuezilla-2.6.2-64bit.noble.iso)
+  Clonagem e backup completo de imagem de SSD/HD com interface grafica simples.
+  Se travar o video em GPU NVIDIA, escolha "Graphical Fallback Mode".
+
+- GParted Live 1.8.1 (gparted-live-1.8.1-6-amd64.iso)
+  Editor avancado de particoes (redimensionar, converter, apagar, recuperar).
+
+- Linux Mint 22.3 Xfce Live (linuxmint-22.3-xfce-64bit.iso)
+  Sistema Linux completo na RAM para testar se Wi-Fi, som, video, USB ou SSD
+  apresentam defeito fisico de hardware ou se e apenas problema do Windows.
+  (Em GPUs NVIDIA com tela preta, escolha "Compatibility Mode".)
+
+
+4. INSTALACAO DO WINDOWS (D:\ISOs\Windows\ + autounattend)
+--------------------------------------------------------------------------------
+Qualquer ISO colocada dentro de D:\ISOs\Windows\ recebe automaticamente o perfil
+D:\autounattend\win-tech-debloat.xml (selecionando o modo com autounattend no
+menu do Ventoy):
+
+- Mantem a escolha MANUAL de edicao e disco/particao (seguranca contra perda de
+  dados de clientes).
+- Configura idioma PT-BR e teclado ABNT2.
+- Ignora verificacoes de TPM 2.0, Secure Boot, RAM minima, CPU e conta Microsoft
+  (BypassNRO -> permite criar conta local sem internet).
+- Desativa criptografia automatica do BitLocker.
+- Remove bloatware e widgets de consumidor no 1o login.
+- Detecta o pendrive conectado no 1o login e abre o Iniciar_Kit_Tecnico.bat.
+
+*** SSD NVMe NAO APARECE NA TELA DE PARTICOES (NOTEBOOKS INTEL 11a-15a+ GER)? ***
+Clique em "Carregar driver" na tela do instalador do Windows e aponte para:
+   F:\Kit_Tecnico\00_Drivers_Boot_NVMe\IRST-VMD-Drivers-main\
+(Escolha a pasta correspondente a geracao do Intel, ex: IRST_12-15G ou 10-11G.)
+
+*** AVISO SOBRE A ISO WINDOWS 11 LTSC EVALUATION ***
+A ISO 26100...CLIENT_LTSC_EVAL... atual e uma versao de avaliacao (90 dias) e
+exige processador com SSE4.2/POPCNT. Para formatacao definitiva de clientes com
+licenca Home/Pro, coloque em D:\ISOs\Windows\ a ISO padrao do Windows 11 ou
+Windows 10 (para maquinas muito antigas sem SSE4.2).
+
+
+5. KIT TECNICO NO WINDOWS (F:\Iniciar_Kit_Tecnico.bat)
+--------------------------------------------------------------------------------
+Ao dar duplo clique em F:\Iniciar_Kit_Tecnico.bat (ou F:\Kit_Tecnico\Iniciar_Kit_Tecnico.bat)
+em qualquer Windows 10 ou 11, ele pede permissao de Administrador e faz:
+
+[RAIO-X AUTOMATICO AO ABRIR]
+- Identifica placa-mae, BIOS, Secure Boot, TPM e chave OEM gravada na BIOS.
+- Verifica suporte fisico da CPU (SSE4.2/POPCNT), pentes de RAM e alerta se
+  houver pouca RAM (<= 4 GB) ou Single-Channel com slot vazio.
+- Le saude S.M.A.R.T. dos SSDs/HDs (temperatura, desgaste %, horas, erros).
+- Calcula a saude real da bateria (%) em notebooks e gera Relatorio_Bateria.html.
+- Lista dispositivos sem driver ou com falha (Cod 28, 43, 10) + Hardware ID.
+- Salva tudo na Area de Trabalho em: Diagnostico_Completo_PC.txt.
+
+[OPCOES DO MENU]
+[1] PILOTO AUTOMATICO (Recomendado pos-formatacao):
+    - Testa internet real. Se estiver OFFLINE, usa os 13 pacotes offline do SDIO
+      (~2,52 GB: Wi-Fi, LAN Intel/Realtek/Outros, Storage, Chipset, USB, HID)
+      salvos no pendrive para levantar a rede e dispositivos basicos. Assim que
+      a internet subir, puxa o restante dos drivers compativeis online.
+    - Instala silenciosamente 100% OFFLINE (pulando o que ja existe):
+      Visual C++ 2015-2022 (x64 e x86), .NET 8 Desktop Runtime, 7-Zip,
+      SumatraPDF, VLC Media Player e Google Chrome x64.
+    - Re-escaneia o hardware ao final para confirmar se tudo ficou OK.
+
+[2] Somente Drivers: abre a interface visual do Snappy Driver Installer Origin.
+[3] Somente Programas: instala apenas os 7 pacotes essenciais offline.
+[4] Ferramentas Portateis (100% offline):
+    - [1] CrystalDiskInfo (Saude S.M.A.R.T. detalhada)
+    - [2] CrystalDiskMark (Velocidade leitura/gravacao SSD/HD)
+    - [3] CPU-Z (CPU, Placa-mae, RAM)
+    - [4] WizTree (Mapa de uso de espaco em disco)
+    - [5] Autoruns64 (Programas na inicializacao / analise offline)
+    - [6] Process Explorer (Processos avancados)
+    - [7] AdwCleaner (Remocao rapida de adware)
+    - [8] Antigravity IDE Portatil (Versao limpa, sem conta salva)
+[5] Reparo do Windows e Rede: Flush DNS, reset Winsock, DISM, SFC /scannow e
+    limpeza de arquivos temporarios.
+[6] Atualizar Base Offline do Pendrive (em um PC com internet): usa aria2c
+    para baixar e atualizar os 13 pacotes offline + 109 indices do SDIO.
+[7] Teste Rapido de Estresse e Velocidade (~60s):
+    - 30s de CPU a 100% em todos os nucleos com checagem matematica de erros.
+    - 15s de teste de RAM com padroes de bits contra bit-flips + banda (GB/s).
+    - Teste real de gravacao/leitura no disco C: sem cache (WriteThrough) +
+      conferencia de temperatura e erros S.M.A.R.T. ao final.
+
+
+6. KIT TECNICO DENTRO DO HIREN'S BOOTCD PE (MODO RESGATE WINPE)
+--------------------------------------------------------------------------------
+Quando voce der boot pelo Hiren's BootCD PE, abra o Explorer do Hiren's, entre
+na particao "Arquivos Pessoais" e clique no MESMO arquivo:
+   Iniciar_Kit_Tecnico.bat
+
+Ele detecta automaticamente que esta no WinPE e abre o Menu_Hirens_WinPE.bat:
+- [1] / [2] Ativar Wi-Fi / Rede offline dentro da sessao do Hiren's via SDIO.
+- [3] a [8] Abrir CrystalDiskInfo, CrystalDiskMark, WizTree, Autoruns64 (use
+            File > Analyze Offline System para limpar o Windows do SSD!),
+            Process Explorer e CPU-Z.
+- [9] Reparar Windows do SSD offline (CHKDSK /f + SFC /scannow offline).
+- [B] Reconstruir Boot UEFI (BCDBOOT /f UEFI) para erros 0xc000000e / sem boot.
+- [A] Abrir Antigravity IDE Portatil (ja configurado com --no-sandbox para WinPE;
+      ative a rede na opcao [1] antes de usar).
+
+
+7. BOAS PRATICAS DE USO
+--------------------------------------------------------------------------------
+- Sempre use "Remover Hardware com Seguranca" no Windows antes de desconectar o
+  pendrive da porta USB.
+- Mantenha seus arquivos pessoais fora da pasta Kit_Tecnico (em F:\).
+- A cada alguns meses, conecte em um PC com internet e rode a Opcao [6] do
+  Iniciar_Kit_Tecnico.bat para manter os drivers offline de Wi-Fi/LAN em dia.
+================================================================================

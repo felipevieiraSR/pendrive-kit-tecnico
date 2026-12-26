@@ -1,0 +1,11 @@
+verbose 384
+logging on
+enableinstall on
+init
+activetorrent 1
+checkupdates
+get indexes
+restorepoint Kit_Tecnico_Drivers
+select missing better
+install
+end

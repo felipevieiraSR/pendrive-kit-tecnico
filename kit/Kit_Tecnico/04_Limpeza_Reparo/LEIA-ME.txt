@@ -1,0 +1,7 @@
+Coloque aqui os utilitarios portateis de limpeza e reparo de Windows:
+- DDU (Display Driver Uninstaller)
+- Sysinternals (Autoruns, Process Explorer)
+- AdwCleaner Portable
+- WizTree Portable
+
+Consulte os links oficiais em F:\Kit_Tecnico\02_Diagnostico_Hardware\LINKS_PORTATEIS_DIAGNOSTICO.txt

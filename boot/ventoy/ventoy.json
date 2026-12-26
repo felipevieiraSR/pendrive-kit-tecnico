@@ -1,0 +1,65 @@
+{
+    "control": [
+        { "VTOY_DEFAULT_MENU_MODE": "0" },
+        { "VTOY_TREE_VIEW_MENU_STYLE": "0" },
+        { "VTOY_WIN11_BYPASS_CHECK": "1" },
+        { "VTOY_WIN11_BYPASS_NRO": "1" }
+    ],
+    "auto_install": [
+        {
+            "parent": "/ISOs/Windows",
+            "template": [
+                "/autounattend/win-tech-debloat.xml"
+            ]
+        }
+    ],
+    "menu_alias": [
+        {
+            "image": "/ISOs/Diagnostico/HBCD_PE_x64_v2.0.0.iso",
+            "alias": "Hiren's BootCD PE v2.0.0 (Diagnostico Windows)"
+        },
+        {
+            "image": "/ISOs/Diagnostico/memtest86-usb.img",
+            "alias": "PassMark MemTest86 UEFI (Teste de RAM)"
+        },
+        {
+            "image": "/ISOs/Diagnostico/memtest.iso",
+            "alias": "MemTest86+ v9.10 (Teste de Memoria RAM - Sem Limite)"
+        },
+        {
+            "image": "/ISOs/Diagnostico/rescuezilla-2.6.2-64bit.noble.iso",
+            "alias": "Rescuezilla 2.6.2 (Clonagem e Backup)"
+        },
+        {
+            "image": "/ISOs/Diagnostico/gparted-live-1.8.1-6-amd64.iso",
+            "alias": "GParted Live 1.8.1 (Editor de Particoes)"
+        },
+        {
+            "image": "/ISOs/Diagnostico/linuxmint-22.3-xfce-64bit.iso",
+            "alias": "Linux Mint 22.3 Xfce Live (Teste de Hardware)"
+        }
+    ],
+    "menu_tip": {
+        "left": "5%",
+        "top": "88%",
+        "color": "yellow",
+        "tips": [
+            {
+                "image": "/ISOs/Windows/26100.1742.240906-0331.ge_release_svc_refresh_CLIENT_LTSC_EVAL_x64FRE_pt-br.iso",
+                "tip": "AVISO: Win11 24H2 LTSC Evaluation (90 dias) - Exige CPU com SSE4.2/POPCNT. Se SSD NVMe Intel nao aparecer, carregue driver em Kit_Tecnico\\00_Drivers_Boot_NVMe"
+            },
+            {
+                "image": "/ISOs/Diagnostico/linuxmint-22.3-xfce-64bit.iso",
+                "tip": "Teste de Wi-Fi, Audio, Video e Disco fora do Windows. Se der tela preta em GPU NVIDIA, escolha Compatibility Mode."
+            },
+            {
+                "image": "/ISOs/Diagnostico/rescuezilla-2.6.2-64bit.noble.iso",
+                "tip": "Clonagem e Backup completo de SSD/HD. Se travar video, escolha Graphical Fallback Mode."
+            },
+            {
+                "image": "/ISOs/Diagnostico/HBCD_PE_x64_v2.0.0.iso",
+                "tip": "Ambiente Windows PE completo para reset de senha, backup de arquivos, Victoria/HDTune e reparo de boot."
+            }
+        ]
+    }
+}

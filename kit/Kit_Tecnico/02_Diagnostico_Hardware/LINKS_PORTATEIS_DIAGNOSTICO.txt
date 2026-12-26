@@ -1,0 +1,39 @@
+=== LINKS OFICIAIS DOS PORTATEIS (Coloque cada um na sua respectiva pasta em F:\Kit_Tecnico\) ===
+
+[F:\Kit_Tecnico\01_Pos_Formatacao\]
+- 3DP Net (Drivers de rede/Wi-Fi offline):
+  https://www.3dpchip.com/3dpchip/3dp/net_down_pt.php
+- Snappy Driver Installer Origin (SDIO - Drivers offline/online sem adware):
+  https://www.glenn.delahoy.com/snappy-driver-installer-origin/
+
+[F:\Kit_Tecnico\02_Diagnostico_Hardware\]
+- HWiNFO64 Portable (Sensores, temperaturas, voltagens, hardware completo):
+  https://www.hwinfo.com/download/  (escolha "Portable")
+- CrystalDiskInfo Portable (Saude SMART de HD/SSD/NVMe):
+  https://crystalmark.info/en/download/  (escolha "ZIP")
+- CrystalDiskMark Portable (Benchmark de velocidade SSD/HD):
+  https://crystalmark.info/en/download/  (escolha "ZIP")
+- CPU-Z Portable (Processador, placa-mae, RAM):
+  https://www.cpuid.com/softwares/cpu-z.html  (escolha "ZIP ENGLISH")
+- GPU-Z (Placa de video / deteccao de GPU falsa):
+  https://www.techpowerup.com/gpuz/
+
+[F:\Kit_Tecnico\03_Bancada_Stress\]
+- OCCT Portable (Stress test CPU, RAM, VRAM, GPU e Fonte):
+  https://www.ocbase.com/download
+- FurMark Portable (Stress termico de GPU):
+  https://geeks3d.com/furmark/downloads/
+- Prime95 (Stress extremo de CPU/RAM):
+  https://www.mersenne.org/download/
+- TestMem5 (TM5 - Estabilidade de RAM/XMP no Windows):
+  https://github.com/CoolCmd/TestMem5/releases
+
+[F:\Kit_Tecnico\04_Limpeza_Reparo\]
+- DDU - Display Driver Uninstaller (Limpeza total de drivers de video):
+  https://www.wagnardsoft.com/display-driver-uninstaller-DDU-
+- Sysinternals Suite (Autoruns, Process Explorer, TCPView):
+  https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite
+- Malwarebytes AdwCleaner (Remocao rapida de adware):
+  https://www.malwarebytes.com/adwcleaner
+- WizTree Portable (Analise rapida de espaco em disco):
+  https://diskanalyzer.com/download  (escolha "Portable")

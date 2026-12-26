@@ -1,0 +1,7 @@
+verbose 384
+logging on
+enableinstall on
+init
+select missing better
+install
+end

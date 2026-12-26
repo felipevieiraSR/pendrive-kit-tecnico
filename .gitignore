@@ -1,0 +1,25 @@
+# Arquivos binarios, ISOs e downloads nao devem ser versionados no Git
+*.iso
+*.img
+*.exe
+*.msi
+*.zip
+*.7z
+*.bin
+*.log
+*.tmp
+boot/ISOs/Diagnostico/*
+boot/ISOs/Windows/*.iso
+kit/Kit_Tecnico/00_Drivers_Boot_NVMe/IRST-VMD-Drivers-main/
+kit/Kit_Tecnico/01_Pos_Formatacao/Instaladores_Offline/
+kit/Kit_Tecnico/01_Pos_Formatacao/SDIO/drivers/
+kit/Kit_Tecnico/01_Pos_Formatacao/SDIO/indexes/
+kit/Kit_Tecnico/01_Pos_Formatacao/SDIO/docs/
+kit/Kit_Tecnico/01_Pos_Formatacao/SDIO/tools/
+kit/Kit_Tecnico/02_Diagnostico_Hardware/CrystalDiskInfo/
+kit/Kit_Tecnico/02_Diagnostico_Hardware/CrystalDiskMark/
+kit/Kit_Tecnico/02_Diagnostico_Hardware/CPU-Z/
+kit/Kit_Tecnico/04_Limpeza_Reparo/WizTree/
+kit/Kit_Tecnico/04_Limpeza_Reparo/Sysinternals/
+kit/Kit_Tecnico/05_Antigravity/App/
+kit/Kit_Tecnico/05_Antigravity/Data/

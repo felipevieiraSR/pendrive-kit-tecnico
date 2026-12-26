@@ -1,0 +1,6 @@
+Coloque aqui os utilitarios portateis de stress test de bancada:
+- OCCT Portable (CPU, RAM, GPU, Fonte)
+- FurMark Portable (GPU)
+- Prime95 / TestMem5 (CPU / RAM)
+
+Consulte os links oficiais em F:\Kit_Tecnico\02_Diagnostico_Hardware\LINKS_PORTATEIS_DIAGNOSTICO.txt
