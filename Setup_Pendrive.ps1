@@ -53,8 +53,8 @@ if (-not $targetDisk) {
 
 $sizeGB = [math]::Round($targetDisk.Size / 1GB, 2)
 $sizeMB = [math]::Floor($targetDisk.Size / 1MB)
-if ($sizeGB -lt 28) {
-    Write-Host "[ERRO] Pendrive muito pequeno ($sizeGB GB). Recomendado minimo 32 GB (ideal 64 GB+)." -ForegroundColor Red
+if ($sizeGB -lt 13.5) {
+    Write-Host "[ERRO] Pendrive muito pequeno ($sizeGB GB). Minimo suportado: 16 GB (ideal 32 GB ou 64 GB+)." -ForegroundColor Red
     Pause
     exit 1
 }
@@ -66,19 +66,33 @@ if ($confirm -ne 'APAGAR') {
     exit 0
 }
 
-# 2. Estilo de particao e divisao de espaco
+# 2. Estilo de particao e perfil de capacidade (16 GB / 32 GB / 64 GB+)
 Write-Host "`nEstilo de boot do Ventoy:" -ForegroundColor Yellow
 Write-Host " [1] GPT (UEFI + Secure Boot - Recomendado para PCs modernos pos-2013)"
 Write-Host " [2] MBR (Legacy BIOS + UEFI + Secure Boot - Max. compatibilidade com PCs antigos)"
 $styleChoice = Read-Host "Escolha [1/2] (padrao 1)"
 $useGpt = ($styleChoice -ne '2')
 
-$defaultReserveMB = if ($sizeGB -ge 55) { 28000 } elseif ($sizeGB -ge 28) { 12000 } else { 4096 }
+$autoProfile = if ($sizeGB -ge 55) { '1' } elseif ($sizeGB -ge 27) { '2' } else { '3' }
+Write-Host "`nPerfil de capacidade detectado para $sizeGB GB:" -ForegroundColor Yellow
+Write-Host " [1] Completo (64 GB+) -> ~28 GB Arquivos Pessoais + todas as 5 ISOs (~9 GB) + espaco para 2-3 ISOs Windows"
+Write-Host " [2] Medio    (32 GB)  -> ~8 GB Arquivos Pessoais + Hiren's, MemTest86+, Rescuezilla, GParted + 1-2 ISOs Windows"
+Write-Host " [3] Compacto (16 GB)  -> ~2 GB Arquivos Pessoais + Hiren's, MemTest86+, GParted (~4,6 GB) + ~7,8 GB para 1 ISO Windows"
+$profInput = Read-Host "Escolha o perfil [1/2/3] (Enter = $autoProfile)"
+$profile = if ($profInput -in '1','2','3') { $profInput } else { $autoProfile }
+
+$defaultReserveMB = switch ($profile) {
+    '1' { 28000 }
+    '2' { 8192 }
+    '3' { 2048 }
+}
+$minVentoyMB = if ($profile -eq '3') { 10500 } else { 15000 }
+
 $resInput = Read-Host "`nQuantos MB reservar no final para a particao NTFS 'Arquivos Pessoais'? (Enter = $defaultReserveMB MB)"
 $reserveMB = if ([string]::IsNullOrWhiteSpace($resInput)) { $defaultReserveMB } else { [int]$resInput }
-if ($reserveMB -lt 2048 -or ($sizeMB - $reserveMB) -lt 16000) {
-    Write-Host "[AVISO] Ajustando reserva para manter pelo menos 16 GB na particao Ventoy." -ForegroundColor Yellow
-    $reserveMB = [math]::Max(2048, $sizeMB - 16384)
+if ($reserveMB -lt 1536 -or ($sizeMB - $reserveMB) -lt $minVentoyMB) {
+    Write-Host "[AVISO] Ajustando reserva para manter espaco minimo na particao Ventoy." -ForegroundColor Yellow
+    $reserveMB = [math]::Max(1536, $sizeMB - $minVentoyMB)
 }
 
 # 3. Baixar e instalar Ventoy mais recente
@@ -133,16 +147,21 @@ New-Item -ItemType Directory -Force -Path "$VentoyDrive\ISOs\Diagnostico", "$Ven
 Copy-Item "$RepoRoot\kit\*" "$KitDrive\" -Recurse -Force
 Write-Host "[OK] Estrutura copiada para $VentoyDrive e $KitDrive" -ForegroundColor Green
 
-# 6. Baixar ISOs de Diagnostico
+# 6. Baixar ISOs de Diagnostico conforme o perfil escolhido
 Write-Host "`n=== [4/5] Download de ISOs de Diagnostico ===" -ForegroundColor Cyan
-$dlIsos = Read-Host "Deseja baixar automaticamente as ISOs gratuitas (Hiren's PE, MemTest86+, Rescuezilla, GParted, Linux Mint Xfce ~9 GB)? (S/N)"
+$isoHint = switch ($profile) {
+    '1' { "Hiren's PE, MemTest86+, Rescuezilla, GParted, Linux Mint Xfce (~9 GB)" }
+    '2' { "Hiren's PE, MemTest86+, Rescuezilla, GParted (~6,1 GB)" }
+    '3' { "Hiren's PE, MemTest86+, GParted (~4,6 GB - ideal para pendrive 16 GB)" }
+}
+$dlIsos = Read-Host "Deseja baixar automaticamente as ISOs do perfil ($isoHint)? (S/N)"
 if ($dlIsos -match '^[SsYy]') {
     $isoDest = "$VentoyDrive\ISOs\Diagnostico"
     function Get-Iso($name, $url, $file) {
         Write-Host "[BAIXANDO] $name -> $file" -ForegroundColor Yellow
         curl.exe -L --fail --retry 3 -A "Mozilla/5.0" -o (Join-Path $isoDest $file) $url
     }
-    # MemTest86+ (latest)
+    # MemTest86+ (todos os perfis)
     $mtHtml = (curl.exe -sL "https://www.memtest.org/") -join "`n"
     $mtRel = ([regex]::Match($mtHtml, '/download/v[\d\.]+/mt86plus_[\d\.]+_x86_64\.iso\.zip')).Value
     if ($mtRel) {
@@ -150,16 +169,20 @@ if ($dlIsos -match '^[SsYy]') {
         curl.exe -L --fail -o $mtZip "https://www.memtest.org$mtRel"
         Expand-Archive -Path $mtZip -DestinationPath $isoDest -Force
     }
-    # Rescuezilla (latest)
-    $rzJson = curl.exe -sL "https://api.github.com/repos/rescuezilla/rescuezilla/releases/latest" | ConvertFrom-Json
-    $rzAsset = $rzJson.assets | Where-Object { $_.name -match '64bit\.noble\.iso$' } | Select-Object -First 1
-    if ($rzAsset) { Get-Iso "Rescuezilla" $rzAsset.browser_download_url "rescuezilla-2.6.2-64bit.noble.iso" }
-    # Hiren's BootCD PE
+    # Hiren's BootCD PE (todos os perfis)
     Get-Iso "Hiren's BootCD PE" "https://www.hirensbootcd.org/files/HBCD_PE_x64.iso" "HBCD_PE_x64_v2.0.0.iso"
-    # GParted Live
+    # GParted Live (todos os perfis)
     Get-Iso "GParted Live" "https://downloads.sourceforge.net/project/gparted/gparted-live-stable/1.8.1-6/gparted-live-1.8.1-6-amd64.iso" "gparted-live-1.8.1-6-amd64.iso"
-    # Linux Mint Xfce
-    Get-Iso "Linux Mint Xfce" "https://pub.linuxmint.io/stable/22.3/linuxmint-22.3-xfce-64bit.iso" "linuxmint-22.3-xfce-64bit.iso"
+    # Rescuezilla (perfis 1 e 2)
+    if ($profile -in '1','2') {
+        $rzJson = curl.exe -sL "https://api.github.com/repos/rescuezilla/rescuezilla/releases/latest" | ConvertFrom-Json
+        $rzAsset = $rzJson.assets | Where-Object { $_.name -match '64bit\.noble\.iso$' } | Select-Object -First 1
+        if ($rzAsset) { Get-Iso "Rescuezilla" $rzAsset.browser_download_url "rescuezilla-2.6.2-64bit.noble.iso" }
+    }
+    # Linux Mint Xfce (apenas perfil 1 - 64 GB+)
+    if ($profile -eq '1') {
+        Get-Iso "Linux Mint Xfce" "https://pub.linuxmint.io/stable/22.3/linuxmint-22.3-xfce-64bit.iso" "linuxmint-22.3-xfce-64bit.iso"
+    }
 }
 
 # 7. Baixar Apps Offline, Portateis, Intel VMD e SDIO

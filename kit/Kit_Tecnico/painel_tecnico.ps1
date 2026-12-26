@@ -361,9 +361,19 @@ function Invoke-SeedOfflineDrivers {
     Write-Host "1. Baixando manifesto oficial SDIO_Update.torrent..." -ForegroundColor Yellow
     curl.exe -L --fail -o $tor "http://www.snappy-driver-installer.org/downloads/SDIO_Update.torrent"
     $raw = (& $aria2 --show-files $tor) -join "`n"
-    $rx = '(?m)^\s*(\d+)\|\./SDIO_Update/(drivers/DP_(?:WLAN-WiFi|Net_SDIO\d+|LAN_Intel|LAN_Realtek-NT|LAN_Others|MassStorage|SCSIAdapter_SDIO\d+|HDC_SDIO\d+|HID_SDIO\d+|USB_SDIO\d+|xUSB|zUSB3|Chipset)_[^\r\n]+\.7z|indexes/SDIO/[^\r\n]+\.bin)'
+
+    $kitLetter = ($UsbRoot.TrimEnd('\')).TrimEnd(':')
+    $kitVol = Get-Volume -DriveLetter $kitLetter -ErrorAction SilentlyContinue
+    $freeGB = if ($kitVol) { [math]::Round($kitVol.SizeRemaining / 1GB, 2) } else { 10 }
+    if ($freeGB -lt 3.2) {
+        Write-Host "[MODO COMPACTO 16 GB] Espaco livre em ${kitLetter}: ($freeGB GB). Baixando apenas Wi-Fi + LAN + Storage (~1,0 GB)..." -ForegroundColor Yellow
+        $rx = '(?m)^\s*(\d+)\|\./SDIO_Update/(drivers/DP_(?:WLAN-WiFi|LAN_Intel|LAN_Realtek-NT|LAN_Others|MassStorage|SCSIAdapter_SDIO\d+|HDC_SDIO\d+)_[^\r\n]+\.7z|indexes/SDIO/[^\r\n]+\.bin)'
+    } else {
+        Write-Host "[MODO COMPLETO] Baixando Wi-Fi + LAN + Storage + Chipset + USB + HID (~2,5 GB)..." -ForegroundColor Cyan
+        $rx = '(?m)^\s*(\d+)\|\./SDIO_Update/(drivers/DP_(?:WLAN-WiFi|Net_SDIO\d+|LAN_Intel|LAN_Realtek-NT|LAN_Others|MassStorage|SCSIAdapter_SDIO\d+|HDC_SDIO\d+|HID_SDIO\d+|USB_SDIO\d+|xUSB|zUSB3|Chipset)_[^\r\n]+\.7z|indexes/SDIO/[^\r\n]+\.bin)'
+    }
     $ids = @([regex]::Matches($raw, $rx) | ForEach-Object { $_.Groups[1].Value })
-    Write-Host "2. Baixando $($ids.Count) arquivos selecionados (~2.4 GB) para disco local temporario..." -ForegroundColor Cyan
+    Write-Host "2. Baixando $($ids.Count) arquivos selecionados para disco local temporario..." -ForegroundColor Cyan
     & $aria2 --dir="$tmpDl" --select-file="$($ids -join ',')" --seed-time=0 --file-allocation=none --max-connection-per-server=8 --bt-max-peers=80 $tor
     Write-Host "3. Copiando pacotes .7z e indices .bin para o pendrive..." -ForegroundColor Yellow
     New-Item -ItemType Directory -Force -Path (Join-Path $SdioDir "drivers"), (Join-Path $SdioDir "indexes\SDIO") | Out-Null

@@ -1,6 +1,13 @@
 # Pendrive Kit Técnico (Ventoy + Diagnóstico + Windows Unattended + Pós-Formatação Offline)
 
-Toolkit completo para transformar qualquer pendrive USB (>= 32 GB, ideal 64 GB+) em uma **estação portátil de diagnóstico, resgate e instalação do Windows**, mantendo uma partição separada para arquivos pessoais e ferramentas.
+Toolkit completo para transformar qualquer pendrive USB (**16 GB**, **32 GB** ou **64 GB+**) em uma **estação portátil de diagnóstico, resgate e instalação do Windows**, mantendo uma partição separada para arquivos pessoais e ferramentas.
+
+### Perfis de Capacidade Automáticos (`Setup_Pendrive.bat`)
+| Perfil | Pendrive | `Ventoy` (exFAT) | `Arquivos Pessoais` (NTFS) | O que entra |
+| :--- | :--- | :--- | :--- | :--- |
+| **Compacto** | **16 GB** | ~12,5 GB | ~2 GB | Hiren's PE + MemTest86+ + GParted (~4,6 GB) + **1 ISO Windows** + Kit Offline + Drivers Wi-Fi/LAN/Storage (~1 GB) |
+| **Médio** | **32 GB** | ~21 GB | ~8 GB | Hiren's PE + MemTest86+ + Rescuezilla + GParted (~6,1 GB) + **1–2 ISOs Windows** + Kit Offline completo |
+| **Completo** | **64 GB+** | ~30 GB | ~28 GB | Todas as 5 ISOs (inclui Linux Mint Xfce) + **2–3 ISOs Windows** + Kit Offline + Drivers completos (~2,5 GB) |
 
 ---
 
@@ -48,7 +55,7 @@ Ao abrir o mesmo `Iniciar_Kit_Tecnico.bat` dentro do Hiren's, ele detecta o ambi
    ```powershell
    git clone https://github.com/felipevieiraSR/pendrive-kit-tecnico.git
    ```
-2. Plugue um pendrive USB (>= 32 GB, recomendado 64 GB+) — **todos os dados dele serão apagados**.
+2. Plugue um pendrive USB (**16 GB, 32 GB ou 64 GB+**) — **todos os dados dele serão apagados**.
 3. Execute **`Setup_Pendrive.bat`** como Administrador e siga as instruções na tela.
 4. Baixe suas ISOs oficiais do Windows (Windows 11 / Windows 10) e cole na pasta `ISOs\Windows\` da partição `Ventoy`.
 5. *(Opcional)* No Windows, abra `Iniciar_Kit_Tecnico.bat` → Opção **`[6]`** para baixar a base offline de drivers Wi-Fi/LAN/Storage (~2,5 GB) do SDIO para o pendrive.
