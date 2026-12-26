@@ -46,7 +46,7 @@ Ao abrir o mesmo `Iniciar_Kit_Tecnico.bat` dentro do Hiren's, ele detecta o ambi
 
 1. Clone ou baixe este repositório:
    ```powershell
-   git clone https://github.com/felipesaliba5-design/pendrive-kit-tecnico.git
+   git clone https://github.com/felipevieiraSR/pendrive-kit-tecnico.git
    ```
 2. Plugue um pendrive USB (>= 32 GB, recomendado 64 GB+) — **todos os dados dele serão apagados**.
 3. Execute **`Setup_Pendrive.bat`** como Administrador e siga as instruções na tela.
